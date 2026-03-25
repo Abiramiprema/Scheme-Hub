@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Eligibility Checker · SchemeHub{% endblock %}
+
+{% block content %}
+  <div class="grid gap-6">
+    <section class="rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-600 text-white p-8 shadow-soft ring-1 ring-white/10">
+      <h1 class="text-3xl font-semibold tracking-tight">Find schemes you’re eligible for</h1>
+      <p class="mt-2 text-white/90 max-w-2xl">
+        Fill in your details and we’ll match them against scheme eligibility rules.
+      </p>
+    </section>
+
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-lg font-semibold">Your details</h2>
+      <p class="text-sm text-slate-600 mt-1">We only use this to compute eligibility in your browser/session.</p>
+
+      <form id="checkerForm" method="post" class="mt-6 grid gap-4">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="label">Name</label>
+            {{ form.name }}
+            {% if form.name.errors %}<p class="error">{{ form.name.errors|striptags }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="label">Age</label>
+            {{ form.age }}
+            {% if form.age.errors %}<p class="error">{{ form.age.errors|striptags }}</p>{% endif %}
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <label class="label">Gender</label>
+            {{ form.gender }}
+            {% if form.gender.errors %}<p class="error">{{ form.gender.errors|striptags }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="label">State</label>
+            {{ form.state }}
+            {% if form.state.errors %}<p class="error">{{ form.state.errors|striptags }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="label">Category</label>
+            {{ form.category }}
+            {% if form.category.errors %}<p class="error">{{ form.category.errors|striptags }}</p>{% endif %}
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <label class="label">Family income (annual)</label>
+            {{ form.family_income }}
+            {% if form.family_income.errors %}<p class="error">{{ form.family_income.errors|striptags }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="label">Occupation</label>
+            {{ form.occupation }}
+            {% if form.occupation.errors %}<p class="error">{{ form.occupation.errors|striptags }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="label">Employment status</label>
+            {{ form.employment_status }}
+            {% if form.employment_status.errors %}<p class="error">{{ form.employment_status.errors|striptags }}</p>{% endif %}
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <label class="label">Education level</label>
+            {{ form.education_level }}
+            {% if form.education_level.errors %}<p class="error">{{ form.education_level.errors|striptags }}</p>{% endif %}
+          </div>
+          <div>
+            <label class="label">Residence</label>
+            {{ form.residence }}
+            {% if form.residence.errors %}<p class="error">{{ form.residence.errors|striptags }}</p>{% endif %}
+          </div>
+          <div class="flex items-center gap-2 pt-5">
+            {{ form.has_disability }}
+            <label class="text-sm text-slate-700 select-none">I have a disability</label>
+            {% if form.has_disability.errors %}<p class="error">{{ form.has_disability.errors|striptags }}</p>{% endif %}
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4 items-end">
+          <div class="md:col-span-2">
+            <label class="label">Land holding (acres) (optional)</label>
+            {{ form.land_holding_acres }}
+            <p class="hint">{{ form.land_holding_acres.help_text }}</p>
+            {% if form.land_holding_acres.errors %}<p class="error">{{ form.land_holding_acres.errors|striptags }}</p>{% endif %}
+          </div>
+          <div class="flex items-center gap-2 pt-2 md:pt-0">
+            {{ form.is_student }}
+            <label class="text-sm text-slate-700 select-none">I am currently a student</label>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center gap-3">
+          <button id="checkerSubmit" type="submit" class="btn-primary">Check eligibility</button>
+          <span class="text-xs text-slate-500">Takes a second.</span>
+        </div>
+      </form>
+    </section>
+  </div>
+  <script>
+    (function () {
+      var form = document.getElementById("checkerForm");
+      var btn = document.getElementById("checkerSubmit");
+      if (!form || !btn) return;
+
+      form.addEventListener("submit", function () {
+        btn.disabled = true;
+        btn.classList.add("btn-loading");
+        btn.textContent = "Checking...";
+      });
+    })();
+  </script>
+{% endblock %}

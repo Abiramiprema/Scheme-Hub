@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Chatbot · SchemeHub{% endblock %}
+
+{% block content %}
+  <div class="flex items-start justify-between gap-4 flex-wrap">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">Scheme Assistant</h1>
+      <p class="mt-1 text-sm text-slate-600">Ask questions and get quick guidance.</p>
+    </div>
+    <a class="btn-secondary" href="{% url 'checker' %}">Eligibility Checker</a>
+  </div>
+
+  <section class="mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm">
+    <div id="chatLog" class="p-5 space-y-3 max-h-[60vh] overflow-auto">
+      {% for turn in history %}
+        {% if turn.role == "user" %}
+          <div class="flex justify-end">
+            <div class="chat-bubble chat-user whitespace-pre-line">{{ turn.content }}</div>
+          </div>
+        {% else %}
+          <div class="flex justify-start">
+            <div class="chat-bubble chat-bot whitespace-pre-line">{{ turn.content }}</div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="border-t border-slate-200 p-4">
+      <form id="chatForm" class="flex gap-2 items-center">
+        {% csrf_token %}
+        <input id="chatInput" type="text" class="flex-1" placeholder="Type your question… (e.g., student scholarship)" autocomplete="off" />
+        <button id="chatSubmit" class="btn-primary" type="submit">Send</button>
+      </form>
+      <p class="mt-2 text-xs text-slate-500">Tip: for exact eligibility, submit your details on the Eligibility Checker.</p>
+    </div>
+  </section>
+
+  <script>
+    window.SCHEMEHUB_CHAT = {
+      endpoint: "{% url 'chat_api' %}",
+    };
+  </script>
+  <script src="{% static 'chat.js' %}"></script>
+{% endblock %}
+

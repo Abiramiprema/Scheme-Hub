@@ -1,0 +1,99 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}SchemeHub{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Plus Jakarta Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            },
+            boxShadow: {
+              soft: '0 22px 70px -28px rgba(79, 70, 229, 0.28)',
+            },
+          },
+        },
+      };
+    </script>
+    <script defer src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'app.css' %}" />
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased mesh-bg flex flex-col">
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+        <a href="{% url 'landing' %}" class="group flex items-center gap-2 font-bold tracking-tight text-lg text-slate-900">
+          <span
+            class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white text-sm shadow-sm ring-2 ring-white/30"
+            >S</span
+          >
+          <span class="group-hover:text-violet-700 transition-colors">SchemeHub</span>
+        </a>
+        <nav class="text-sm text-slate-600 flex items-center gap-0.5 sm:gap-2 flex-wrap justify-end">
+          <a
+            class="rounded-lg px-2 sm:px-2.5 py-1.5 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+            href="{% url 'landing' %}"
+            >Home</a
+          >
+          <a
+            class="rounded-lg px-2 sm:px-2.5 py-1.5 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+            href="{% url 'checker' %}"
+            >Checker</a
+          >
+          <a
+            class="rounded-lg px-2 sm:px-2.5 py-1.5 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+            href="{% url 'chat_page' %}"
+            >Chat</a
+          >
+          {% if user.is_authenticated %}
+            <span class="hidden sm:inline text-slate-300 mx-0.5">|</span>
+            <span class="text-slate-500 max-w-[9rem] sm:max-w-[10rem] truncate text-xs sm:text-sm">{{ user.get_username }}</span>
+            <form method="post" action="{% url 'logout' %}" class="inline m-0">
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="btn-link bg-transparent border-0 p-0 cursor-pointer font-semibold rounded-lg px-2 sm:px-2.5 py-1.5 hover:bg-violet-50"
+              >
+                Log out
+              </button>
+            </form>
+          {% else %}
+            <span class="hidden sm:inline text-slate-300 mx-0.5">|</span>
+            <a
+              class="rounded-lg px-2 sm:px-2.5 py-1.5 font-semibold text-violet-700 hover:bg-violet-50 transition-colors"
+              href="{% url 'signup' %}"
+              >Sign up</a
+            >
+            <a
+              class="ml-0.5 inline-flex items-center rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold px-3 sm:px-3.5 py-2 shadow-sm hover:bg-slate-800 transition-colors"
+              href="{% url 'login' %}"
+              >Log in</a
+            >
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full page-enter {% block main_class %}max-w-5xl mx-auto px-4 py-8{% endblock %}">
+      {% block content %}{% endblock %}
+    </main>
+
+    {% block footer %}
+      <footer class="border-t border-slate-200/80 bg-white/60 backdrop-blur-sm">
+        <div class="max-w-6xl mx-auto px-4 py-6 text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <span>Demo app — schemes live in <code class="font-mono text-slate-600">schemes/scheme_registry.py</code>.</span>
+          <span class="text-slate-400">Django + Supabase auth</span>
+        </div>
+      </footer>
+    {% endblock %}
+  </body>
+</html>

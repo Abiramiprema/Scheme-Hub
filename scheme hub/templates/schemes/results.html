@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Results · SchemeHub{% endblock %}
+
+{% block content %}
+  <div class="flex items-start justify-between gap-4 flex-wrap">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">Your eligible schemes</h1>
+      <p class="mt-1 text-sm text-slate-600">
+        For <span class="font-medium text-slate-900">{{ applicant.name }}</span>
+        (age {{ applicant.age }}, {{ applicant.state }}).
+      </p>
+    </div>
+    <a class="btn-secondary" href="{% url 'checker' %}">Edit details</a>
+  </div>
+
+  <div class="mt-6 grid lg:grid-cols-3 gap-6">
+    <section class="lg:col-span-2">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Eligible ({{ eligible_schemes|length }})</h2>
+          <span class="badge">Matched by rules</span>
+        </div>
+
+        {% if eligible_schemes %}
+          <div class="mt-4 grid gap-3">
+            {% for match in eligible_schemes %}
+              <article class="card">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 class="font-semibold">{{ match.scheme.title }}</h3>
+                    <p class="mt-1 text-sm text-slate-600">{{ match.scheme.summary }}</p>
+                    <p class="mt-2 text-xs text-slate-500">
+                      Match score: <span class="font-semibold">{{ match.score }}</span>
+                      {% if match.matched_criteria and match.matched_criteria|length > 0 %}
+                        · {{ match.matched_criteria|join:", " }}
+                      {% endif %}
+                    </p>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                      {% for t in match.scheme.tags %}
+                        <span class="tag">{{ t }}</span>
+                      {% endfor %}
+                    </div>
+                  </div>
+                  <div class="flex flex-col items-end gap-2 shrink-0">
+                    {% if match.scheme.official_link %}
+                      <a
+                        class="btn-primary px-4 py-2"
+                        href="{{ match.scheme.official_link }}"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Apply
+                      </a>
+                    {% else %}
+                      <a
+                        class="btn-primary px-4 py-2"
+                        href="https://www.google.com/search?q={{ match.scheme.title|urlencode }}%20official%20apply"
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Search official application page"
+                      >
+                        Apply
+                      </a>
+                    {% endif %}
+                    <a class="btn-link" href="{% url 'scheme_detail' match.scheme.slug %}">View</a>
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="mt-4 text-sm text-slate-600">
+            No matches yet. Try adjusting details (income, occupation, etc.).
+          </p>
+        {% endif %}
+      </div>
+    </section>
+
+    <aside>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <h2 class="text-lg font-semibold">Not eligible ({{ rejected_reasons|length }})</h2>
+        <p class="mt-1 text-sm text-slate-600">Reasons are shown per scheme.</p>
+
+        <div class="mt-4 grid gap-3">
+          {% for slug, reasons in rejected_reasons.items %}
+            <details class="rounded-xl border border-slate-200 p-3">
+              <summary class="cursor-pointer text-sm font-medium text-slate-800">
+                {{ slug|cut:"-"|title }}
+              </summary>
+              <ul class="mt-2 list-disc ml-5 text-sm text-slate-600">
+                {% for r in reasons %}
+                  <li>{{ r }}</li>
+                {% endfor %}
+              </ul>
+            </details>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+  </div>
+{% endblock %}
+
